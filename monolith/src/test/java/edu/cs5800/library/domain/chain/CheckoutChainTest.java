@@ -1,5 +1,6 @@
 package edu.cs5800.library.domain.chain;
 
+import edu.cs5800.library.config.LibraryConfig;
 import edu.cs5800.library.domain.Book;
 import edu.cs5800.library.domain.CirculationException;
 import edu.cs5800.library.domain.Copy;
@@ -17,10 +18,7 @@ class CheckoutChainTest {
 
     @BeforeEach
     void setUp() {
-        chain = new PatronActiveHandler();
-        chain.link(new CopyEligibleHandler())
-                .link(new LoanLimitHandler())
-                .link(new FineBlockHandler());
+        chain = new LibraryConfig().checkoutChain();
     }
 
     @Test

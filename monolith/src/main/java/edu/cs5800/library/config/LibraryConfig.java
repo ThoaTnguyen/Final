@@ -39,7 +39,7 @@ public class LibraryConfig {
     }
 
     @Bean
-    CheckoutHandler checkoutChain() {
+    public CheckoutHandler checkoutChain() {
         CheckoutHandler head = new PatronActiveHandler();
         head.link(new CopyEligibleHandler())
                 .link(new LoanLimitHandler())
