@@ -130,6 +130,14 @@ class CirculationAcceptanceTest {
         assertThat(renewed.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(mapper.readTree(renewed.getBody()).get("renewalCount").asInt()).isEqualTo(1);
         assertThat(mapper.readTree(renewed.getBody()).get("receipt").asText()).contains("Renewed");
+
+        ResponseEntity<String> renewedAgain = rest.postForEntity("/api/circulation/renew", new RenewRequest(loanId), String.class);
+        assertThat(renewedAgain.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(mapper.readTree(renewedAgain.getBody()).get("renewalCount").asInt()).isEqualTo(2);
+
+        ResponseEntity<String> blocked = rest.postForEntity("/api/circulation/renew", new RenewRequest(loanId), String.class);
+        assertThat(blocked.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(blocked.getBody()).contains("Renewal limit reached");
     }
 
     @Test
