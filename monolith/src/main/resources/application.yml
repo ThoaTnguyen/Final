@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: shelfwise
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: nimbus-notification
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+    listener:
+      simple:
+        missing-queues-fatal: false
+        default-requeue-rejected: false
+server:
+  port: 8083
