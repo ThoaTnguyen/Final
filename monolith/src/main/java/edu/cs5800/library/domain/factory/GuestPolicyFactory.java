@@ -7,6 +7,6 @@ public final class GuestPolicyFactory extends MembershipPolicyFactory {
 
     @Override
     public MembershipPolicy create() {
-        return new MembershipPolicy(MembershipType.GUEST, 1, 7, 0, 1, new GuestPenaltyFine());
+        return new MembershipPolicy(MembershipType.GUEST, 1, 7, 0, 1, new GuestPenaltyFine(200, 100));
     }
 }

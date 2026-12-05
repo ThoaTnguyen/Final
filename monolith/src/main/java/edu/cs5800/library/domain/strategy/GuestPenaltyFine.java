@@ -5,9 +5,17 @@ package edu.cs5800.library.domain.strategy;
  */
 public final class GuestPenaltyFine implements FineStrategy {
 
+    private final int firstDayCents;
+    private final int extraDayCents;
+
+    public GuestPenaltyFine(int firstDayCents, int extraDayCents) {
+        this.firstDayCents = firstDayCents;
+        this.extraDayCents = extraDayCents;
+    }
+
     @Override
     public String name() {
-        return "guest-penalty-200-plus-100";
+        return "guest-penalty-" + firstDayCents + "-plus-" + extraDayCents;
     }
 
     @Override
@@ -15,6 +23,6 @@ public final class GuestPenaltyFine implements FineStrategy {
         if (daysLate <= 0) {
             return 0;
         }
-        return 200 + (daysLate - 1) * 100;
+        return firstDayCents + (daysLate - 1) * extraDayCents;
     }
 }

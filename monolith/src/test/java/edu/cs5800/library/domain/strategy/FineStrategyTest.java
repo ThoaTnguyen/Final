@@ -22,7 +22,7 @@ class FineStrategyTest {
 
     @Test
     void guestPenaltyChargesAFlatFirstDayThenADailyRate() {
-        FineStrategy fine = new GuestPenaltyFine();
+        FineStrategy fine = new GuestPenaltyFine(200, 100);
         assertThat(fine.assessCents(1)).isEqualTo(200);
         assertThat(fine.assessCents(3)).isEqualTo(400);
     }
