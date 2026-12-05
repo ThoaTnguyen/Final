@@ -1,6 +1,6 @@
 package edu.cs5800.library.web;
 
-import edu.cs5800.library.application.CatalogService;
+import edu.cs5800.library.application.ReportService;
 import edu.cs5800.library.application.view.PolicyView;
 import edu.cs5800.library.domain.CirculationEvent;
 import edu.cs5800.library.domain.MembershipType;
@@ -20,10 +20,10 @@ import java.util.List;
 @Tag(name = "Reports", description = "Membership rules, audit log, notices, and printed reports.")
 public class ReportController {
 
-    private final CatalogService catalog;
+    private final ReportService reports;
 
-    public ReportController(CatalogService catalog) {
-        this.catalog = catalog;
+    public ReportController(ReportService reports) {
+        this.reports = reports;
     }
 
     @GetMapping("/policies")
@@ -37,24 +37,24 @@ public class ReportController {
     @GetMapping("/audit")
     @Operation(summary = "Audit log", description = "One observer's record of checkout, return, hold, fine, and payment events.")
     public List<CirculationEvent> audit() {
-        return catalog.audit();
+        return reports.audit();
     }
 
     @GetMapping("/notices")
     @Operation(summary = "Patron notices", description = "The second observer. The same events as the audit log, written as email notices.")
     public List<PatronNoticeObserver.Notice> notices() {
-        return catalog.notices();
+        return reports.notices();
     }
 
     @GetMapping(value = "/reports/overdue", produces = "text/plain")
     @Operation(summary = "Overdue report", description = "Plain text. Open loans whose due date is before the desk clock.")
     public String overdue() {
-        return catalog.overdueReport();
+        return reports.overdueReport();
     }
 
     @GetMapping(value = "/reports/activity", produces = "text/plain")
     @Operation(summary = "Activity report", description = "Plain text list of the audit events.")
     public String activity() {
-        return catalog.activityReport();
+        return reports.activityReport();
     }
 }

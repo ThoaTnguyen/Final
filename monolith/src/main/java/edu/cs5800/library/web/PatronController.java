@@ -1,6 +1,7 @@
 package edu.cs5800.library.web;
 
 import edu.cs5800.library.application.CatalogService;
+import edu.cs5800.library.application.PatronAccountService;
 import edu.cs5800.library.application.view.PatronView;
 import edu.cs5800.library.web.dto.CreatePatronRequest;
 import edu.cs5800.library.web.dto.PaymentRequest;
@@ -28,9 +29,11 @@ import java.util.List;
 public class PatronController {
 
     private final CatalogService catalog;
+    private final PatronAccountService accounts;
 
-    public PatronController(CatalogService catalog) {
+    public PatronController(CatalogService catalog, PatronAccountService accounts) {
         this.catalog = catalog;
+        this.accounts = accounts;
     }
 
     @GetMapping
@@ -61,12 +64,12 @@ public class PatronController {
                     schema = @Schema(implementation = PaymentRequest.class),
                     examples = @ExampleObject(name = "Pay the $4.00 guest fine", value = "{\"amountCents\":400}")))
             @Valid @RequestBody PaymentRequest request) {
-        return catalog.pay(id, request.amountCents());
+        return accounts.pay(id, request.amountCents());
     }
 
     @PostMapping("/{id}/deactivate")
     @Operation(summary = "Deactivate a patron", description = "Rejected while the patron still has an open loan.")
     public PatronView deactivate(@Parameter(example = "patron-alan") @PathVariable String id) {
-        return catalog.deactivate(id);
+        return accounts.deactivate(id);
     }
 }

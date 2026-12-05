@@ -1,6 +1,5 @@
 package edu.cs5800.library.web;
 
-import edu.cs5800.library.application.CatalogService;
 import edu.cs5800.library.application.CirculationFacade;
 import edu.cs5800.library.application.view.CheckoutView;
 import edu.cs5800.library.application.view.HoldView;
@@ -33,11 +32,9 @@ import java.util.List;
 public class CirculationController {
 
     private final CirculationFacade circulation;
-    private final CatalogService catalog;
 
-    public CirculationController(CirculationFacade circulation, CatalogService catalog) {
+    public CirculationController(CirculationFacade circulation) {
         this.circulation = circulation;
-        this.catalog = catalog;
     }
 
     @PostMapping("/circulation/checkout")
@@ -93,12 +90,12 @@ public class CirculationController {
     @GetMapping("/loans")
     @Operation(summary = "List loans")
     public List<LoanView> loans() {
-        return catalog.loans();
+        return circulation.loans();
     }
 
     @GetMapping("/holds")
     @Operation(summary = "List holds")
     public List<HoldView> holds() {
-        return catalog.holds();
+        return circulation.holds();
     }
 }
