@@ -7,6 +7,7 @@ import edu.cs5800.library.domain.CirculationEvent;
 import edu.cs5800.library.domain.CirculationEventType;
 import edu.cs5800.library.domain.CirculationException;
 import edu.cs5800.library.domain.Copy;
+import edu.cs5800.library.domain.CopyStatus;
 import edu.cs5800.library.domain.IdGenerator;
 import edu.cs5800.library.domain.Loan;
 import edu.cs5800.library.domain.Patron;
@@ -49,8 +50,12 @@ public final class CheckoutCommand implements CirculationCommand<CheckoutView> {
         List<Loan> open = deps.loans().findOpenByPatron(patron.id());
         deps.checkoutChain().handle(new CheckoutContext(patron, copy, book, open.size(), policy));
 
+        boolean claimingReservedCopy = copy.status() == CopyStatus.ON_HOLD
+                && patron.id().equals(copy.holdPatronId());
         copy.checkout(patron.id());
-        deps.holds().findReady(book.id(), patron.id()).ifPresent(hold -> hold.fulfill());
+        if (claimingReservedCopy) {
+            deps.holds().findReady(book.id(), patron.id()).ifPresent(hold -> hold.fulfill());
+        }
 
         LocalDate today = deps.clock().today();
         Loan loan = new Loan(

@@ -141,6 +141,39 @@ class CirculationAcceptanceTest {
     }
 
     @Test
+    void checkingOutAnotherCopyLeavesTheReservedCopyOnHold() throws Exception {
+        String ada = createPatron("Ada", MembershipType.FACULTY);
+        String grace = createPatron("Grace", MembershipType.STUDENT);
+        String other = createPatron("Alan", MembershipType.FACULTY);
+        String book = createBook("0201633612", "Design Patterns", "Gamma");
+        String reserved = createCopy(book);
+
+        rest.postForEntity("/api/circulation/checkout", new CheckoutRequest(ada, reserved), String.class);
+        rest.postForEntity("/api/circulation/holds", new HoldRequest(grace, book), String.class);
+        rest.postForEntity("/api/circulation/return", new ReturnRequest(reserved), String.class);
+        String shelfCopy = createCopy(book);
+
+        ResponseEntity<String> checkout = rest.postForEntity(
+                "/api/circulation/checkout", new CheckoutRequest(grace, shelfCopy), String.class);
+        assertThat(checkout.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+        JsonNode holds = mapper.readTree(rest.getForObject("/api/holds", String.class));
+        assertThat(statusForPatron(holds, grace)).isEqualTo("READY");
+        JsonNode reservedCopy = copyById(mapper.readTree(rest.getForObject("/api/copies", String.class)), reserved);
+        assertThat(reservedCopy.get("status").asText()).isEqualTo("ON_HOLD");
+        assertThat(reservedCopy.get("holdPatronId").asText()).isEqualTo(grace);
+
+        ResponseEntity<String> blocked = rest.postForEntity(
+                "/api/circulation/checkout", new CheckoutRequest(other, reserved), String.class);
+        assertThat(blocked.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+
+        ResponseEntity<String> claimed = rest.postForEntity(
+                "/api/circulation/checkout", new CheckoutRequest(grace, reserved), String.class);
+        assertThat(claimed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(statusForPatron(mapper.readTree(rest.getForObject("/api/holds", String.class)), grace)).isEqualTo("FULFILLED");
+    }
+
+    @Test
     void commandHistoryShowsTheFacadeWentThroughTheCommandProcessor() {
         String ada = createPatron("Ada", MembershipType.FACULTY);
         String book = createBook("0201633612", "Design Patterns", "Gamma");
@@ -171,6 +204,24 @@ class CirculationAcceptanceTest {
         ResponseEntity<String> response = rest.postForEntity("/api/books/" + bookId + "/copies", Map.of(), String.class);
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return read(response).get("id").asText();
+    }
+
+    private String statusForPatron(JsonNode holds, String patronId) {
+        for (JsonNode hold : holds) {
+            if (patronId.equals(hold.get("patronId").asText())) {
+                return hold.get("status").asText();
+            }
+        }
+        throw new AssertionError("No hold for " + patronId);
+    }
+
+    private JsonNode copyById(JsonNode copies, String copyId) {
+        for (JsonNode copy : copies) {
+            if (copyId.equals(copy.get("id").asText())) {
+                return copy;
+            }
+        }
+        throw new AssertionError("No copy " + copyId);
     }
 
     private JsonNode read(ResponseEntity<String> response) {
