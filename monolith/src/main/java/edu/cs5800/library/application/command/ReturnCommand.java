@@ -18,6 +18,7 @@ import edu.cs5800.library.domain.factory.MembershipPolicy;
 import edu.cs5800.library.domain.factory.MembershipPolicyFactory;
 
 import java.time.temporal.ChronoUnit;
+import java.util.Optional;
 
 public final class ReturnCommand implements CirculationCommand<ReturnView> {
 
@@ -46,16 +47,32 @@ public final class ReturnCommand implements CirculationCommand<ReturnView> {
                 .orElseThrow(() -> new CirculationException(404, "Book not found"));
         MembershipPolicy policy = MembershipPolicyFactory.forType(patron.membership()).create();
 
+        FineAssessment fine = assessFine(patron, loan, policy);
+        closeLoan(loan, copy, fine.cents());
+        Optional<Hold> next = handOffToNextHold(copy, book);
+        Receipt receipt = buildReceipt(loan, book, fine.cents(), next);
+        publishReturn(patron, book, policy, fine);
+
+        return new ReturnView(loan.id(), copy.id(), book.title(), fine.cents(), patron.balanceCents(), copy.status().name(), receipt.text());
+    }
+
+    private FineAssessment assessFine(Patron patron, Loan loan, MembershipPolicy policy) {
         long late = ChronoUnit.DAYS.between(loan.dueOn(), deps.clock().today());
         int daysLate = late < 0 ? 0 : (int) late;
         int fine = policy.fineStrategy().assessCents(daysLate);
         if (fine > 0) {
             patron.charge(fine);
         }
-        loan.close(deps.clock().today(), fine);
-        copy.returnCopy();
+        return new FineAssessment(fine, daysLate);
+    }
 
-        var next = deps.holds().nextWaiting(book.id());
+    private void closeLoan(Loan loan, Copy copy, int fineCents) {
+        loan.close(deps.clock().today(), fineCents);
+        copy.returnCopy();
+    }
+
+    private Optional<Hold> handOffToNextHold(Copy copy, Book book) {
+        Optional<Hold> next = deps.holds().nextWaiting(book.id());
         if (next.isPresent()) {
             Hold hold = next.get();
             copy.reserveFor(hold.patronId());
@@ -65,26 +82,33 @@ public final class ReturnCommand implements CirculationCommand<ReturnView> {
                     "\"" + book.title() + "\" is ready for patron " + hold.patronId(),
                     deps.clock().instant()));
         }
+        return next;
+    }
 
+    private Receipt buildReceipt(Loan loan, Book book, int fineCents, Optional<Hold> next) {
         Receipt receipt = new PlainLoanReceipt("Returned", loan, book.title());
-        if (fine > 0) {
-            receipt = new FineNoticeDecorator(receipt, fine);
+        if (fineCents > 0) {
+            receipt = new FineNoticeDecorator(receipt, fineCents);
         }
         if (next.isPresent()) {
             receipt = new HoldNoticeDecorator(receipt, deps.holds().countWaiting(book.id()) + 1);
         }
+        return receipt;
+    }
 
+    private void publishReturn(Patron patron, Book book, MembershipPolicy policy, FineAssessment fine) {
         deps.events().publish(new CirculationEvent(
                 CirculationEventType.RETURNED,
                 patron.name() + " returned \"" + book.title() + "\"",
                 deps.clock().instant()));
-        if (fine > 0) {
+        if (fine.cents() > 0) {
             deps.events().publish(new CirculationEvent(
                     CirculationEventType.FINE_ASSESSED,
-                    patron.name() + " owes " + fine + " cents (" + policy.fineStrategy().name() + ", " + daysLate + " days late)",
+                    patron.name() + " owes " + fine.cents() + " cents (" + policy.fineStrategy().name() + ", " + fine.daysLate() + " days late)",
                     deps.clock().instant()));
         }
+    }
 
-        return new ReturnView(loan.id(), copy.id(), book.title(), fine, patron.balanceCents(), copy.status().name(), receipt.text());
+    private record FineAssessment(int cents, int daysLate) {
     }
 }
