@@ -14,4 +14,7 @@ server:
   port: 8082
 nimbus:
   weather:
+    base-url: https://api.open-meteo.com
+    connect-timeout-seconds: 3
+    read-timeout-seconds: 5
     cache-seconds: 300

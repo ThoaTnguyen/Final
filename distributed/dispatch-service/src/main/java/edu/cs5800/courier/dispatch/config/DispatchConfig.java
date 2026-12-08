@@ -20,12 +20,16 @@ import java.time.Duration;
 public class DispatchConfig {
 
     @Bean
-    RestClient openMeteoClient() {
+    RestClient openMeteoClient(
+            @Value("${nimbus.weather.base-url:https://api.open-meteo.com}") String baseUrl,
+            @Value("${nimbus.weather.connect-timeout-seconds:3}") long connectTimeoutSeconds,
+            @Value("${nimbus.weather.read-timeout-seconds:5}") long readTimeoutSeconds
+    ) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(3));
-        factory.setReadTimeout(Duration.ofSeconds(5));
+        factory.setConnectTimeout(Duration.ofSeconds(connectTimeoutSeconds));
+        factory.setReadTimeout(Duration.ofSeconds(readTimeoutSeconds));
         return RestClient.builder()
-                .baseUrl("https://api.open-meteo.com")
+                .baseUrl(baseUrl)
                 .requestFactory(factory)
                 .build();
     }

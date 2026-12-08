@@ -12,3 +12,13 @@ spring:
         default-requeue-rejected: false
 server:
   port: 8081
+nimbus:
+  orders:
+    min-latitude: 47.4
+    max-latitude: 47.8
+    min-longitude: -122.5
+    max-longitude: -122.2
+    partners:
+      - Pho Bac
+      - Pike Place Chowder
+      - Tamarind Tree
