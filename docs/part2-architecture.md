@@ -26,6 +26,16 @@ Exchange: `courier.topic` (topic).
 
 Each service also declares the exchange, so startup order does not matter. `missing-queues-fatal` is false so a service can boot, then connect when RabbitMQ is up.
 
+## Data responsibilities
+
+No service reads another service's stored data. The only thing they share is the message on the broker.
+
+| Service | Data it owns | Data it does not touch |
+| --- | --- | --- |
+| order-service | Orders and their status, in `OrderRepository` | Assignments, the courier roster, notices, and metrics |
+| dispatch-service | Assignments in `AssignmentRepository`, and the courier roster in `CourierRoster` | The order record, notices, and metrics |
+| notification-service | Notices on `NotificationBoard`, plus the metrics and transcript updated by its observers | Orders, assignments, and the courier roster |
+
 ## Why a topic exchange
 
 Two consumers need `order.placed` (dispatch and notification). A topic (or fanout) lets both bind without the order service knowing their queue names. The order service only knows the routing key.
