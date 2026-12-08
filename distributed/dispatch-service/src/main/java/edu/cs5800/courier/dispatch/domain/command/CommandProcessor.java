@@ -11,9 +11,14 @@ public class CommandProcessor {
     private final List<String> history = new ArrayList<>();
 
     public synchronized <T> T run(DispatchCommand<T> command) {
-        T result = command.execute();
-        history.add(command.name());
-        return result;
+        try {
+            T result = command.execute();
+            history.add(command.name());
+            return result;
+        } catch (RuntimeException ex) {
+            history.add(command.name() + " FAILED: " + ex.getMessage());
+            throw ex;
+        }
     }
 
     public synchronized List<String> history() {
