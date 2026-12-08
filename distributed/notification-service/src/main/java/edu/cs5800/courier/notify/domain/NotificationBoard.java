@@ -16,6 +16,11 @@ public final class NotificationBoard {
     }
 
     public void post(Notification notification) {
+        for (Notification existing : log) {
+            if (existing.orderId().equals(notification.orderId()) && existing.type().equals(notification.type())) {
+                return;
+            }
+        }
         log.add(notification);
         for (NotificationObserver observer : observers) {
             observer.onNotification(notification);

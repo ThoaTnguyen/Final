@@ -21,4 +21,19 @@ class NotificationBoardTest {
         assertThat(metrics.snapshot()).containsEntry("ORDER_PLACED", 1L);
         assertThat(transcript.lines().getFirst()).contains("Grace ordered");
     }
+
+    @Test
+    void postingTheSameNoticeTwiceKeepsOne() {
+        MetricsObserver metrics = new MetricsObserver();
+        NotificationBoard board = new NotificationBoard(List.of(metrics));
+        Notification notice = new Notification(
+                "ORDER_PLACED", "ord-1", "Grace ordered", Instant.parse("2026-12-04T18:00:00Z"));
+
+        board.post(notice);
+        board.post(new Notification(
+                "ORDER_PLACED", "ord-1", "Grace ordered again", Instant.parse("2026-12-04T18:01:00Z")));
+
+        assertThat(board.all()).containsExactly(notice);
+        assertThat(metrics.snapshot()).containsEntry("ORDER_PLACED", 1L);
+    }
 }
