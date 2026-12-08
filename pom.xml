@@ -20,6 +20,7 @@
 
   <modules>
     <module>monolith</module>
+    <module>distributed/messaging-contracts</module>
     <module>distributed/order-service</module>
     <module>distributed/dispatch-service</module>
     <module>distributed/notification-service</module>

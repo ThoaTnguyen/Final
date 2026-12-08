@@ -1,7 +1,11 @@
-package edu.cs5800.courier.notify.messaging;
+package edu.cs5800.courier.messaging;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+/**
+ * Template Method: {@link #receive(String)} is the fixed algorithm
+ * (deserialize, before, handle, after). Subclasses implement {@link #handle(Object)}.
+ */
 public abstract class AbstractJsonListener<T> {
 
     private final ObjectMapper mapper;

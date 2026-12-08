@@ -13,6 +13,11 @@
   <name>Nimbus Courier :: Dispatch Service</name>
   <dependencies>
     <dependency>
+      <groupId>edu.cs5800</groupId>
+      <artifactId>messaging-contracts</artifactId>
+      <version>1.0.0</version>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-web</artifactId>
     </dependency>

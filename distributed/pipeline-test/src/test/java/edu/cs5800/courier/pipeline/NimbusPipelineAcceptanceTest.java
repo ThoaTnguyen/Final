@@ -53,16 +53,7 @@ class NimbusPipelineAcceptanceTest {
 
         OrderFacade orderFacade = new OrderFacade(orders, OrderValidation.chain(), message -> {
             board.post(new Notification("ORDER_PLACED", message.orderId(), message.customerName() + " ordered", message.placedAt()));
-            // Each service owns its message type. The fields are the broker contract; the classes are not shared.
-            dispatch.handle(new edu.cs5800.courier.dispatch.messaging.OrderPlacedMessage(
-                    message.orderId(),
-                    message.customerName(),
-                    message.restaurant(),
-                    message.dropoffLatitude(),
-                    message.dropoffLongitude(),
-                    message.itemCount(),
-                    message.priority(),
-                    message.placedAt()));
+            dispatch.handle(message);
         });
 
         var order = orderFacade.place("Grace Hopper", "Pike Place Chowder", 47.6097, -122.3422, 2, Priority.WEATHER);

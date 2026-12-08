@@ -1,7 +1,8 @@
-package edu.cs5800.courier.dispatch.messaging;
+package edu.cs5800.courier.messaging;
 
 import java.time.Instant;
 
+/** Wire contract published on routing key {@code dispatch.assigned}. */
 public record DispatchAssignedMessage(
         String orderId,
         String courierId,

@@ -1,5 +1,6 @@
 package edu.cs5800.courier.dispatch.messaging;
 
+import edu.cs5800.courier.messaging.DispatchAssignedMessage;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

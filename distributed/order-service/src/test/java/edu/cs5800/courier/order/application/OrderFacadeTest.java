@@ -4,7 +4,7 @@ import edu.cs5800.courier.order.domain.DeliveryOrder;
 import edu.cs5800.courier.order.domain.Priority;
 import edu.cs5800.courier.order.domain.chain.OrderValidation;
 import edu.cs5800.courier.order.infrastructure.InMemoryOrderRepository;
-import edu.cs5800.courier.order.messaging.OrderPlacedMessage;
+import edu.cs5800.courier.messaging.OrderPlacedMessage;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

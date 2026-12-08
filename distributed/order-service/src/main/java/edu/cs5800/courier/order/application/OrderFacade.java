@@ -4,7 +4,7 @@ import edu.cs5800.courier.order.domain.DeliveryOrder;
 import edu.cs5800.courier.order.domain.Priority;
 import edu.cs5800.courier.order.domain.chain.OrderHandler;
 import edu.cs5800.courier.order.infrastructure.OrderRepository;
-import edu.cs5800.courier.order.messaging.OrderPlacedMessage;
+import edu.cs5800.courier.messaging.OrderPlacedMessage;
 import edu.cs5800.courier.order.messaging.OrderPublisher;
 import org.springframework.stereotype.Service;
 
@@ -40,7 +40,15 @@ public class OrderFacade {
                 .build();
         validation.handle(order);
         orders.save(order);
-        publisher.publishPlaced(OrderPlacedMessage.from(order));
+        publisher.publishPlaced(new OrderPlacedMessage(
+                order.id(),
+                order.customerName(),
+                order.restaurant(),
+                order.dropoffLatitude(),
+                order.dropoffLongitude(),
+                order.itemCount(),
+                order.priority().name(),
+                order.placedAt()));
         return order;
     }
 }

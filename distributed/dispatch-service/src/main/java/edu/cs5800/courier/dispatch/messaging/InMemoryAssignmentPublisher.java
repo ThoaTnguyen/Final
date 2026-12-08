@@ -1,5 +1,6 @@
 package edu.cs5800.courier.dispatch.messaging;
 
+import edu.cs5800.courier.messaging.DispatchAssignedMessage;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 

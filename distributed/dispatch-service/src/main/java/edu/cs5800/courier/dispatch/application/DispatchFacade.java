@@ -10,7 +10,7 @@ import edu.cs5800.courier.dispatch.domain.weather.WeatherSnapshot;
 import edu.cs5800.courier.dispatch.infrastructure.AssignmentRepository;
 import edu.cs5800.courier.dispatch.infrastructure.CourierRoster;
 import edu.cs5800.courier.dispatch.messaging.AssignmentPublisher;
-import edu.cs5800.courier.dispatch.messaging.OrderPlacedMessage;
+import edu.cs5800.courier.messaging.OrderPlacedMessage;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 

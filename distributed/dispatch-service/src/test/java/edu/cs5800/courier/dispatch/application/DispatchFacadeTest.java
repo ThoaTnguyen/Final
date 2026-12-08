@@ -8,8 +8,8 @@ import edu.cs5800.courier.dispatch.domain.weather.WeatherException;
 import edu.cs5800.courier.dispatch.domain.weather.WeatherSnapshot;
 import edu.cs5800.courier.dispatch.infrastructure.CourierRoster;
 import edu.cs5800.courier.dispatch.infrastructure.InMemoryAssignmentRepository;
-import edu.cs5800.courier.dispatch.messaging.DispatchAssignedMessage;
-import edu.cs5800.courier.dispatch.messaging.OrderPlacedMessage;
+import edu.cs5800.courier.messaging.DispatchAssignedMessage;
+import edu.cs5800.courier.messaging.OrderPlacedMessage;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
