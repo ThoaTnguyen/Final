@@ -57,15 +57,15 @@ sequenceDiagram
   participant MQ as RabbitMQ
   participant Dispatch as dispatch-service
   participant Meteo as Open-Meteo
-  participant Note as notification-service
+  participant Notify as notification-service
   Client->>Order: POST /api/orders
   Order->>MQ: order.placed
-  MQ->>Note: order.placed
+  MQ->>Notify: order.placed
   MQ->>Dispatch: order.placed
   Dispatch->>Meteo: GET /v1/forecast
   Meteo-->>Dispatch: temperature, precip, wind, code
   Dispatch->>MQ: dispatch.assigned
-  MQ->>Note: dispatch.assigned
+  MQ->>Notify: dispatch.assigned
   MQ->>Order: dispatch.assigned
   Client->>Order: GET /api/orders/{id}
   Order-->>Client: status ASSIGNED
